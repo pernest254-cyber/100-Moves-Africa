@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  role      String   @default("customer")
+  deliveries Delivery[]
+}
+
+model Delivery {
+  id          String   @id @default(cuid())
+  pickup      String
+  dropoff     String
+  status      String   @default("pending")
+  price       Float
+  createdAt   DateTime @default(now())
+  customerId  String
+  driverId    String?
+  customer    User     @relation(fields: [customerId], references: [id])
+  driver      User?    @relation("DriverDeliveries", fields: [driverId], references: [id])
+}
